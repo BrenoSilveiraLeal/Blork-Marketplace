@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração | Blork</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16131f">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/blork.css">
+<style>
+.ad{padding:28px 0}
+.ad h1{font-size:clamp(1.7rem,3.4vw,2.4rem)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:5px 12px;border-radius:999px;font-size:.76rem;font-weight:650;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpi{background:var(--ink);color:#fff;border-radius:20px;padding:18px}
+.kpi small{color:#b6afc4}.kpi b{display:block;font-size:1.6rem;letter-spacing:-.03em}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+h2.t{font-size:1.25rem;margin-bottom:6px}.hint{color:var(--mut);font-size:.9rem;margin-bottom:16px}
+.pend{display:grid;gap:12px}
+.pd{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;padding:12px;border:1px solid var(--line);border-radius:18px;transition:opacity .4s,transform .4s}
+.pd img{width:90px;height:90px;border-radius:14px;object-fit:cover;background:#e9e2d8}
+.pd .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pd .acts .btn{padding:9px 14px;font-size:.86rem}
+.pd.gone{opacity:0;transform:translateX(30px)}
+.fees{display:grid;gap:14px}
+.fee{border:1px solid var(--line);border-radius:18px;padding:16px}
+.fee .top{display:flex;justify-content:space-between;align-items:center;font-weight:650}
+.fee .v{font-size:1.5rem;font-weight:750}
+.fee input[type=range]{width:100%;margin-top:12px;accent-color:var(--ink)}
+.fee small{color:var(--mut)}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:18px}
+@media (max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.pd{grid-template-columns:64px minmax(0,1fr)}.pd img{width:64px;height:64px}.kpi b{font-size:1.25rem}}
+</style>
+</head>
+<body data-page="admin">
+<div id="hd"></div>
+<main class="wrap ad">
+ <span class="badge">🔐 Área restrita ao ADM</span>
+ <h1>Administração do Blork</h1>
+ <div class="kpis" data-stagger>
+  <div class="kpi"><small>Volume transacionado</small><b id="k1"></b></div>
+  <div class="kpi"><small>Receita da plataforma</small><b id="k2"></b></div>
+  <div class="kpi"><small>Anúncios ativos</small><b id="k3"></b></div>
+  <div class="kpi"><small>Aguardando aprovação</small><b id="k4"></b></div>
+ </div>
+ <div class="grid2">
+  <section class="panel"><h2 class="t">Fila de aprovação</h2><p class="hint">Qualquer pessoa pode cadastrar; só aparece no site o que você aprovar. O anunciante recebe e-mail com a decisão.</p><div class="pend" id="pend"></div></section>
+  <section class="panel"><h2 class="t">Taxa da plataforma por setor</h2><p class="hint">Percentual descontado de cada venda. Aplicado automaticamente no checkout (application_fee do Mercado Pago).</p><div class="fees" id="fees"></div><button class="btn btn-l" style="margin-top:14px;width:100%" id="reset">Restaurar dados de exemplo</button></section>
+ </div>
+ <section class="panel" style="margin-top:16px"><h2 class="t">Todos os anúncios</h2><div class="tbl"><table><thead><tr><th>Anúncio</th><th>Setor</th><th>Anunciante</th><th>Preço</th><th>Status</th><th></th></tr></thead><tbody id="all"></tbody></table></div></section>
+</main>
+<div id="ft"></div>
+<script src="assets/js/store.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function render(){const db=Blork.db,pend=db.anuncios.filter(a=>a.status==='pendente');
+ const vol=db.pedidos.filter(p=>p.status==='pago').reduce((s,p)=>s+p.valor,0),rec=db.pedidos.filter(p=>p.status==='pago').reduce((s,p)=>{const a=Blork.anuncio(p.anuncio);return s+p.valor*Blork.taxa(a.setor)/100},0);
+ $('k1').textContent=Blork.brl(vol);$('k2').textContent=Blork.brl(rec);$('k3').textContent=db.anuncios.filter(a=>a.status==='aprovado').length;$('k4').textContent=pend.length;
+ $('pend').innerHTML=pend.length?pend.map(a=>`<div class="pd" id="pd-${a.id}"><img src="${Blork.IMG(a.fotos[0],200)}" alt=""><div><span class="tag" style="background:${Blork.SECTORS[a.setor].cor}">${Blork.SECTORS[a.setor].icone} ${Blork.SECTORS[a.setor].nome}</span><b style="display:block;margin-top:6px">${a.titulo}</b><small style="color:var(--mut)">${a.anunciante} · ${a.local} · ${Blork.brl(a.preco)}</small><div class="acts"><button class="btn btn-k" data-ok="${a.id}">✓ Aprovar</button><button class="btn btn-l" data-no="${a.id}">Recusar</button><a class="btn btn-l" href="anuncio.html?id=${a.id}">Ver</a></div></div></div>`).join(''):'<p class="empty">Nenhum anúncio aguardando. 🎉</p>';
+ $('all').innerHTML=db.anuncios.map(a=>`<tr><td><b>${a.titulo}</b></td><td>${Blork.SECTORS[a.setor].nome}</td><td>${a.anunciante}</td><td>${Blork.brl(a.preco)}</td><td><span class="status st-${a.status}">${a.status}</span></td><td>${a.status==='aprovado'?`<button class="btn btn-l" style="padding:7px 12px;font-size:.8rem" data-no="${a.id}">Suspender</button>`:''}</td></tr>`).join('')}
+function fees(){$('fees').innerHTML=Object.entries(Blork.SECTORS).map(([k,s])=>`<div class="fee"><div class="top"><span>${s.icone} ${s.nome}</span><span class="v" id="v-${k}">${Blork.taxa(k)}%</span></div><input type="range" min="0" max="40" step="0.5" value="${Blork.taxa(k)}" data-k="${k}" aria-label="Taxa ${s.nome}"><small id="e-${k}">Em uma venda de R$ 1.000, o Blork fica com ${Blork.brl(10*Blork.taxa(k))}</small></div>`).join('')}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;Blork.setTaxa(k,e.target.value);$('v-'+k).textContent=Blork.taxa(k)+'%';$('e-'+k).textContent=`Em uma venda de R$ 1.000, o Blork fica com ${Blork.brl(10*Blork.taxa(k))}`;render()});
+document.addEventListener('change',e=>{if(e.target.dataset.k)toast('Taxa de '+Blork.SECTORS[e.target.dataset.k].nome+' salva: '+Blork.taxa(e.target.dataset.k)+'%')});
+document.addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;const id=(ok||no).dataset.ok||(ok||no).dataset.no;const el=$('pd-'+id);
+ if(el)el.classList.add('gone');setTimeout(()=>{Blork.setStatus(id,ok?'aprovado':'recusado');render();toast(ok?'Aprovado e publicado. E-mail enviado ao anunciante.':'Anúncio recusado/suspenso. E-mail enviado ao anunciante.')},el?380:0)});
+$('reset').onclick=()=>{Blork.reset();fees();render();toast('Dados de exemplo restaurados')};
+fees();render();
+</script>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/core.js"></script>
+</body>
+</html>

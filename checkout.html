@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagamento | Blork</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf8f4">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/blork.css">
+<style>
+.co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:clamp(20px,4vw,40px);padding:30px 0;align-items:start}
+h1{font-size:clamp(1.8rem,3.6vw,2.6rem);margin:20px 0 6px}
+.step{margin-top:18px}
+.step h2{font-size:1.15rem;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step h2 b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.g2 .full{grid-column:1/-1}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.methods button{padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:#fff;font:650 .9rem Bricolage;cursor:pointer;transition:border-color .3s,background .3s}
+.methods button.on{border-color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.pane{display:none}.pane.on{display:block;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.mpbadge{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--mut);margin-top:14px}
+.mpbadge b{background:#00b1ea;color:#fff;padding:3px 8px;border-radius:6px;font-size:.74rem}
+.sum .ph{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#e9e2d8;margin-bottom:14px}.sum .ph img{width:100%;height:100%;object-fit:cover}
+.lines{display:grid;gap:8px;margin:14px 0;font-size:.94rem}.lines div{display:flex;justify-content:space-between;gap:10px}.lines span{color:var(--mut)}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-weight:750;font-size:1.2rem}
+.ok{text-align:center;padding:40px 10px}
+.ok .c{width:86px;height:86px;border-radius:50%;background:#dff6ef;display:grid;place-items:center;margin:0 auto 18px}
+.ok path{stroke-dasharray:40;stroke-dashoffset:40;animation:ck .7s .2s forwards}@keyframes ck{to{stroke-dashoffset:0}}
+.mail{margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mail .h{background:var(--bg);padding:12px 16px;font-size:.82rem;color:var(--mut)}
+.mail .b{padding:16px;font-size:.92rem}
+.qr{width:180px;height:180px;margin:6px auto 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+@media (max-width:860px){.co{grid-template-columns:minmax(0,1fr)}.sum{order:-1}}
+@media (max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-page="">
+<div id="hd"></div>
+<main class="wrap">
+ <h1 id="ttl">Finalizar pagamento</h1><p style="color:var(--mut)">Pagamento processado pelo Mercado Pago, sem sair do Blork.</p>
+ <div class="co" id="co">
+  <section>
+   <div class="panel step"><h2><b>1</b>Seus dados</h2>
+    <div class="g2"><div class="fld full"><label>Nome completo</label><input id="nome" autocomplete="name"></div><div class="fld"><label>E-mail (para a confirmação)</label><input id="email" type="email" autocomplete="email"></div><div class="fld"><label>CPF</label><input id="cpf" inputmode="numeric" maxlength="14"></div></div>
+   </div>
+   <div class="panel step"><h2><b>2</b>Pagamento</h2>
+    <!-- Com a chave pública configurada, o Payment Brick do Mercado Pago é renderizado aqui -->
+    <div id="paymentBrick_container"></div>
+    <div id="demo">
+     <div class="methods"><button class="on" data-m="pix">Pix</button><button data-m="card">Cartão</button><button data-m="boleto">Boleto</button></div>
+     <div class="pane on" id="m-pix"><p style="color:var(--mut);font-size:.92rem">O QR Code do Pix é gerado ao confirmar e expira em 30 minutos. A aprovação é imediata.</p></div>
+     <div class="pane" id="m-card"><div class="g2"><div class="fld full"><label>Número do cartão</label><input id="cn" inputmode="numeric" maxlength="19" placeholder="5031 4332 1540 6351"></div><div class="fld"><label>Validade</label><input maxlength="5" placeholder="11/30"></div><div class="fld"><label>CVV</label><input maxlength="4" placeholder="123"></div><div class="fld full"><label>Parcelas</label><select id="parc"></select></div></div></div>
+     <div class="pane" id="m-boleto"><p style="color:var(--mut);font-size:.92rem">O boleto vence em 2 dias úteis. A reserva fica garantida após a compensação.</p></div>
+    </div>
+    <button class="btn btn-o" style="width:100%;margin-top:18px" id="pay">Pagar</button>
+    <div class="mpbadge"><b>mercado pago</b>Checkout transparente · ambiente de teste</div>
+   </div>
+  </section>
+  <aside class="panel sum" id="sum"></aside>
+ </div>
+</main>
+<div id="ft"></div>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/config.js"></script>
+<script>
+const $=i=>document.getElementById(i),cart=JSON.parse(sessionStorage.getItem('blork-cart')||'null')||{id:'a1',tipo:'temporada',noites:3,inicio:'',fim:'',linhas:[['3 noites',2040],['Taxa de limpeza',120]],total:2160};
+const A=Blork.anuncio(cart.id),S=Blork.SECTORS[A.setor];let method='pix';
+$('sum').innerHTML=`<div class="ph"><img src="${Blork.IMG(A.fotos[0],800)}" alt="${A.titulo}"></div><span class="tag" style="background:${S.cor}">${S.icone} ${S.nome}</span><h3 style="margin-top:10px">${A.titulo}</h3><small style="color:var(--mut)">${A.local}${cart.inicio?` · ${new Date(cart.inicio+'T12:00').toLocaleDateString('pt-BR')} a ${new Date(cart.fim+'T12:00').toLocaleDateString('pt-BR')}`:''}</small>
+<div class="lines">${cart.linhas.map(([n,v])=>`<div><span>${n}</span><b>${Blork.brl(v)}</b></div>`).join('')}</div><div class="tot"><span>Total</span><span>${Blork.brl(cart.total)}</span></div>
+<p style="font-size:.8rem;color:var(--mut);margin-top:12px">🔒 O valor fica protegido pelo Blork e só é repassado ao anunciante após a ${A.setor==='temporada'?'hospedagem':'entrega'}.</p>`;
+$('parc').innerHTML=[...Array(12)].map((_,i)=>`<option>${i+1}x de ${Blork.brl(cart.total/(i+1))}${i?'':' à vista'}</option>`).join('');
+$('cpf').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+$('cn').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '));
+document.querySelectorAll('.methods button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.methods button').forEach(x=>x.classList.remove('on'));b.classList.add('on');method=b.dataset.m;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='m-'+method))});
+
+/* Envia o pagamento para o servidor (api/process_payment.js), que fala com o Mercado Pago com o Access Token */
+async function processar(formData){
+ const body={...formData,transaction_amount:cart.total,description:A.titulo,anuncio:A.id,setor:A.setor,taxa_plataforma:Blork.taxa(A.setor),comprador:{nome:$('nome').value,email:$('email').value},pedido:cart};
+ try{const r=await fetch('/api/process_payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.ok)return await r.json()}catch(e){}
+ return {status:method==='pix'?'pending':'approved',id:'TESTE-'+Date.now(),demo:true};
+}
+function sucesso(r){const p=Blork.novoPedido({anuncio:A.id,cliente:$('nome').value||'Cliente',valor:cart.total,status:r.status==='approved'?'pago':'pendente',periodo:cart.inicio?`${cart.inicio.slice(8,10)}/${cart.inicio.slice(5,7)} a ${cart.fim.slice(8,10)}/${cart.fim.slice(5,7)}`:''});
+ sessionStorage.removeItem('blork-cart');$('ttl').textContent=r.status==='approved'?'Pagamento aprovado!':'Pedido criado!';
+ $('co').innerHTML=`<div class="panel ok" style="grid-column:1/-1"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#0b7a63" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+ <h2>${r.status==='approved'?'Tudo certo com o seu pagamento':'Pague o Pix para confirmar'}</h2><p style="color:var(--mut);margin-top:6px">Pedido <b>${p.id}</b> · ${Blork.brl(cart.total)}</p>
+ ${r.status!=='approved'?'<svg class="qr" viewBox="0 0 25 25" id="qr"></svg><p style="font-size:.85rem;color:var(--mut)">QR Code de teste</p>':''}
+ <div class="mail"><div class="h">✉ E-mail automático enviado para ${$('email').value||'o comprador'} e para ${A.anunciante}</div><div class="b"><b>Blork · Confirmação do pedido ${p.id}</b><br>${A.titulo} — ${Blork.brl(cart.total)}${cart.inicio?`<br>Check-in ${new Date(cart.inicio+'T12:00').toLocaleDateString('pt-BR')} · Check-out ${new Date(cart.fim+'T12:00').toLocaleDateString('pt-BR')}`:''}<br><small style="color:var(--mut)">Você também acompanha o pedido pelo painel.</small></div></div>
+ <div style="display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap"><a href="index.html" class="btn btn-l">Continuar explorando</a><a href="painel.html" class="btn btn-k">Ver no painel</a></div></div>`;
+ const q=$('qr');if(q){let h='<rect width="25" height="25" fill="#fff"/>',s=3;const r2=()=>(s=(s*9301+49297)%233280)/233280;for(let y=0;y<25;y++)for(let x=0;x<25;x++){if((x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17))continue;if(r2()>.5)h+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;q.innerHTML=h+f(0,0)+f(18,0)+f(0,18)}
+ scrollTo({top:0,behavior:'smooth'})}
+function valido(){if(!$('nome').value.trim()||!/^\S+@\S+\.\S+$/.test($('email').value)){toast('Preencha nome e e-mail para receber a confirmação');return false}return true}
+
+/* Payment Brick real quando houver chave pública (assets/js/config.js) */
+if(window.BLORK_CONFIG&&BLORK_CONFIG.mpPublicKey){
+ const s=document.createElement('script');s.src='https://sdk.mercadopago.com/js/v2';s.onload=async()=>{
+  const mp=new MercadoPago(BLORK_CONFIG.mpPublicKey,{locale:'pt-BR'});$('demo').hidden=true;$('pay').hidden=true;
+  await mp.bricks().create('payment','paymentBrick_container',{initialization:{amount:cart.total,payer:{email:$('email').value}},
+   customization:{paymentMethods:{creditCard:'all',debitCard:'all',bankTransfer:'all',ticket:'all',maxInstallments:12},visual:{style:{theme:'default',customVariables:{baseColor:'#ff5b2e'}}}},
+   callbacks:{onReady:()=>{},onError:e=>console.warn(e),onSubmit:({formData})=>valido()?processar(formData).then(sucesso):Promise.reject()}})};document.head.appendChild(s)}
+$('pay').onclick=async()=>{if(!valido())return;$('pay').disabled=true;$('pay').textContent='Processando…';sucesso(await processar({payment_method_id:method}))};
+</script>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/core.js"></script>
+</body>
+</html>

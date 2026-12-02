@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blork | Comida caseira, serviços e casas de temporada perto de você</title>
+<meta name="description" content="Marketplace local: peça comida caseira, contrate autônomos de confiança e reserve casas de temporada com pagamento seguro.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf8f4">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/js/lenis.css">
+<link rel="stylesheet" href="assets/css/blork.css">
+<style>
+.hero{padding:clamp(40px,7vw,90px) 0 30px}
+.hero-box{position:relative;border-radius:36px;overflow:hidden;background:var(--ink);color:#fff;padding:clamp(30px,6vw,80px) clamp(22px,5vw,70px);isolation:isolate}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.75;z-index:-1;animation:mv 12s ease-in-out infinite}
+.b1{width:340px;height:340px;background:var(--or);right:-60px;top:-80px}.b2{width:300px;height:300px;background:var(--vi);right:22%;bottom:-140px;animation-delay:-4s}.b3{width:240px;height:240px;background:var(--tq);left:-60px;bottom:-80px;animation-delay:-8s}
+@keyframes mv{50%{transform:translate(40px,30px) scale(1.12)}}
+.hero h1{font-size:clamp(2.4rem,6.4vw,5.4rem);max-width:13ch}
+.hero h1 em{font-style:normal;display:inline-block;color:var(--or);min-width:4ch}
+.hero p{color:#cfc9da;max-width:520px;margin:18px 0 30px;font-size:clamp(1rem,1.5vw,1.15rem)}
+.search{display:flex;background:#fff;border-radius:18px;padding:6px;gap:6px;max-width:640px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.search select,.search input{border:0;background:none;font:inherit;color:var(--ink);padding:12px 14px;outline:none;min-width:0}
+.search select{border-right:1px solid var(--line);max-width:160px}
+.search input{flex:1}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.chips button{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 .92rem Bricolage;cursor:pointer;transition:background .3s,border-color .3s}
+.chips button.on,.chips button:hover{background:#fff;color:var(--ink)}
+.sec{padding:clamp(50px,7vw,90px) 0 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sh h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.sh p{color:var(--mut)}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:22px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how div{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px}
+.how b{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#fff;font-size:1.2rem;margin-bottom:14px}
+.how h3{font-size:1.15rem;margin-bottom:4px}.how p{color:var(--mut);font-size:.94rem}
+.adv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center;background:var(--or);color:#fff;border-radius:32px;padding:clamp(28px,5vw,60px);overflow:hidden;position:relative}
+.adv h2{font-size:clamp(1.9rem,4vw,3rem)}.adv p{opacity:.9;margin:12px 0 24px}
+.adv .btn{background:#fff;color:var(--ink)}
+.fee{display:grid;gap:10px}
+.fee div{background:rgba(255,255,255,.14);border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;font-weight:650}
+@media (max-width:860px){.how,.adv{grid-template-columns:minmax(0,1fr)}.search{flex-wrap:wrap}.search select{max-width:none;flex:1;border-right:0}.search .btn{width:100%}}
+</style>
+</head>
+<body data-page="home">
+<div id="hd"></div>
+<main>
+<section class="hero">
+ <div class="wrap"><div class="hero-box">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <h1>Tudo o que você precisa, <em id="rot">pertinho</em>.</h1>
+  <p class="rv">Comida feita em casa, profissionais de confiança e casas para a sua temporada, com pagamento protegido do pedido à entrega.</p>
+  <form class="search rv" id="search"><select id="ss" aria-label="Setor"><option value="">Todos</option><option value="alimentacao">Alimentação</option><option value="autonomos">Autônomos</option><option value="temporada">Temporada</option></select><input id="sq" placeholder="O que você procura?" aria-label="Buscar"><button class="btn btn-o">Buscar</button></form>
+  <div class="chips" id="chips"><button class="on" data-s="">✨ Tudo</button><button data-s="alimentacao">🍽️ Alimentação</button><button data-s="autonomos">🛠️ Autônomos</button><button data-s="temporada">🏖️ Temporada</button></div>
+ </div></div>
+</section>
+
+<section class="sec" id="lista">
+ <div class="wrap">
+  <div class="sh"><div><h2 id="lt">Em alta perto de você</h2><p id="lc"></p></div></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section class="sec" id="temporada">
+ <div class="wrap">
+  <div class="sh"><div><h2>Temporada 🏖️</h2><p>Casas verificadas, calendário em tempo real e reserva com pagamento seguro.</p></div><a href="#lista" class="btn btn-l" onclick="document.querySelector('[data-s=temporada]').click()">Ver todas</a></div>
+  <div class="grid" id="gt"></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <div class="sh"><h2>Como funciona</h2></div>
+  <div class="how" data-stagger>
+   <div><b style="background:var(--or)">1</b><h3>Encontre</h3><p>Busque por setor, região e avaliação. Todos os anúncios passam por aprovação.</p></div>
+   <div><b style="background:var(--vi)">2</b><h3>Pague com segurança</h3><p>Pix, cartão ou boleto pelo Mercado Pago, sem sair do Blork.</p></div>
+   <div><b style="background:var(--tq)">3</b><h3>Receba a confirmação</h3><p>Você e o anunciante recebem e-mail na hora, com todos os detalhes.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap"><div class="adv rv">
+  <div><h2>Tem algo para oferecer?</h2><p>Anuncie sua comida, seu serviço ou seu imóvel. Você só paga uma pequena taxa quando vende.</p><a href="painel.html#novo" class="btn" data-magnetic>Criar meu anúncio</a></div>
+  <div class="fee" id="fee"></div>
+ </div></div>
+</section>
+</main>
+<div id="ft"></div>
+
+<script src="assets/js/store.js"></script>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+const card=a=>{const s=Blork.SECTORS[a.setor];return `<a class="item" href="anuncio.html?id=${a.id}"><div class="ph"><img src="${Blork.IMG(a.fotos[0],700)}" alt="${a.titulo}" loading="lazy"><span class="tag" style="background:${s.cor}">${s.icone} ${s.nome}</span><button class="fav" aria-label="Favoritar" onclick="event.preventDefault();this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button></div><div class="meta"><div class="row"><span>${a.titulo}</span><span>★ ${a.nota.toFixed(1)}</span></div><small>${a.local}</small><div class="pr"><b>${Blork.brl(a.preco)}</b> <small style="display:inline">/ ${a.unidade}</small></div></div></a>`};
+let setor='',q='';
+function render(){const l=Blork.aprovados(setor).filter(a=>!q||(a.titulo+a.local+a.desc).toLowerCase().includes(q.toLowerCase()));
+ const g=document.getElementById('grid');g.innerHTML=l.length?l.map(card).join(''):'<p class="empty">Nada encontrado. Tente outra busca.</p>';
+ document.getElementById('lt').textContent=setor?Blork.SECTORS[setor].icone+' '+Blork.SECTORS[setor].nome:(q?'Resultados para “'+q+'”':'Em alta perto de você');
+ document.getElementById('lc').textContent=l.length+' anúncios aprovados';
+ if(window.gsap)gsap.from(g.children,{y:24,opacity:0,duration:.6,stagger:.05,ease:'power3.out'})}
+document.getElementById('gt').innerHTML=Blork.aprovados('temporada').map(card).join('');
+document.getElementById('fee').innerHTML=Object.entries(Blork.SECTORS).map(([k,s])=>`<div><span>${s.icone} ${s.nome}</span><span>${Blork.taxa(k)}% por venda</span></div>`).join('');
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setor=b.dataset.s;document.getElementById('ss').value=setor;render()});
+document.getElementById('search').onsubmit=e=>{e.preventDefault();setor=document.getElementById('ss').value;q=document.getElementById('sq').value.trim();document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x.dataset.s===setor));render();document.getElementById('lista').scrollIntoView({behavior:'smooth'})};
+render();
+/* Palavra girando no título */
+(()=>{const w=['pertinho','caseiro','de confiança','à beira-mar'],el=document.getElementById('rot');let i=0;setInterval(()=>{i=(i+1)%w.length;if(window.gsap)gsap.to(el,{yPercent:-100,opacity:0,duration:.35,onComplete:()=>{el.textContent=w[i];gsap.fromTo(el,{yPercent:100,opacity:0},{yPercent:0,opacity:1,duration:.45,ease:'power3.out'})}});else el.textContent=w[i]},2600)})();
+</script>
+</body>
+</html>

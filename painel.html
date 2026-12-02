@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do anunciante | Blork</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf8f4">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/blork.css">
+<style>
+.dash{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;padding-block:28px}
+.dash>*,.two>*{min-width:0}
+.side{position:sticky;top:90px;align-self:start;display:grid;gap:4px}
+.side a{padding:12px 14px;border-radius:12px;font-weight:550;color:var(--mut);transition:background .3s,color .3s}
+.side a:hover,.side a.on{background:#fff;color:var(--ink)}
+.hello h1{font-size:clamp(1.7rem,3.4vw,2.4rem)}.hello p{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.kpi small{color:var(--mut)}.kpi b{display:block;font-size:1.6rem;letter-spacing:-.03em}
+.kpi em{font-style:normal;font-size:.78rem;color:#0b7a63}
+.chart{height:180px;display:flex;align-items:flex-end;gap:10px;padding-top:10px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;color:var(--mut)}
+.chart i{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--or),#ff8a5e);transform-origin:bottom;animation:gr 1.2s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes gr{from{transform:scaleY(0)}}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.mine{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mine .r{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;border:1px solid var(--line)}
+.mine img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#e9e2d8;flex:none}
+.mine .r div{flex:1;min-width:0}.mine .r b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.secs button{padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:#fff;font:650 .9rem Bricolage;cursor:pointer;transition:border-color .3s,box-shadow .3s}
+.secs button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;transition:border-color .3s,background .3s}
+.drop:hover{border-color:var(--or);background:#fff6f2}
+.calc{background:var(--bg);border-radius:14px;padding:14px;font-size:.9rem;display:grid;gap:6px}
+.calc div{display:flex;justify-content:space-between}
+h2.t{font-size:1.25rem;margin-bottom:14px}
+@media (max-width:980px){.dash{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:6px}.side a{white-space:nowrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.form,.secs{grid-template-columns:minmax(0,1fr)}.kpi b{font-size:1.3rem}}
+</style>
+</head>
+<body data-page="painel">
+<div id="hd"></div>
+<main class="wrap dash">
+ <nav class="side"><a href="#visao" class="on">📊 Visão geral</a><a href="#anuncios">📋 Meus anúncios</a><a href="#pedidos">🧾 Pedidos</a><a href="#novo">➕ Novo anúncio</a></nav>
+ <div>
+  <section class="hello" id="visao"><h1>Olá, Marina 👋</h1><p>Acompanhe vendas, reservas e o status dos seus anúncios.</p></section>
+  <div class="kpis" data-stagger>
+   <div class="kpi"><small>Vendas no mês</small><b id="k1">R$ 0</b><em>▲ 24% vs. outubro</em></div>
+   <div class="kpi"><small>Você recebe (líquido)</small><b id="k2">R$ 0</b><em id="k2t"></em></div>
+   <div class="kpi"><small>Pedidos</small><b id="k3">0</b><em>2 novos hoje</em></div>
+   <div class="kpi"><small>Ocupação (temporada)</small><b>68%</b><em>dezembro</em></div>
+  </div>
+  <div class="two">
+   <div class="panel"><h2 class="t">Vendas por mês</h2><div class="chart" id="chart"></div></div>
+   <div class="panel" id="anuncios"><h2 class="t">Meus anúncios</h2><div class="mine" id="mine"></div></div>
+  </div>
+  <div class="panel" id="pedidos" style="margin-top:16px"><h2 class="t">Pedidos e reservas</h2><div class="tbl"><table><thead><tr><th>Pedido</th><th>Anúncio</th><th>Cliente</th><th>Valor</th><th>Status</th></tr></thead><tbody id="peds"></tbody></table></div></div>
+  <div class="panel" id="novo" style="margin-top:16px">
+   <h2 class="t">Novo anúncio</h2>
+   <p style="color:var(--mut);margin:-6px 0 16px;font-size:.92rem">Todo anúncio passa pela aprovação da equipe Blork antes de aparecer no site.</p>
+   <form class="form" id="form">
+    <div class="full"><label class="fld"><span style="font-size:.8rem;color:var(--mut);font-weight:550">Setor</span></label><div class="secs" id="secs"><button type="button" class="on" data-s="temporada">🏖️ Temporada</button><button type="button" data-s="alimentacao">🍽️ Alimentação</button><button type="button" data-s="autonomos">🛠️ Autônomos</button></div></div>
+    <div class="fld full"><label for="ti">Título</label><input id="ti" required placeholder="Ex.: Casa com piscina perto da praia"></div>
+    <div class="fld"><label for="lo">Local / área de atendimento</label><input id="lo" required></div>
+    <div class="fld"><label for="pr">Preço (R$)</label><input id="pr" type="number" min="1" step="0.01" required></div>
+    <div class="fld full"><label for="de">Descrição</label><textarea id="de" rows="3"></textarea></div>
+    <div class="drop full" onclick="toast('No site final, as fotos sobem para o armazenamento (Supabase Storage / Cloudinary)')">📷 Arraste as fotos aqui ou toque para escolher</div>
+    <div class="calc full" id="calc"></div>
+    <button class="btn btn-o full">Enviar para aprovação</button>
+   </form>
+  </div>
+ </div>
+</main>
+<div id="ft"></div>
+<script src="assets/js/store.js"></script>
+<script>
+const $=i=>document.getElementById(i);let setor='temporada';
+function render(){const db=Blork.db,mine=db.anuncios.slice(0,8);
+ const pagos=db.pedidos.filter(p=>p.status==='pago'),tot=pagos.reduce((s,p)=>s+p.valor,0),liq=pagos.reduce((s,p)=>{const a=Blork.anuncio(p.anuncio);return s+p.valor*(1-Blork.taxa(a.setor)/100)},0);
+ $('k1').textContent=Blork.brl(tot);$('k2').textContent=Blork.brl(liq);$('k2t').textContent='já descontada a taxa do Blork';$('k3').textContent=db.pedidos.length;
+ $('mine').innerHTML=mine.map(a=>`<a class="r" href="anuncio.html?id=${a.id}"><img src="${Blork.IMG(a.fotos[0],200)}" alt=""><div><b>${a.titulo}</b><small style="color:var(--mut)">${Blork.SECTORS[a.setor].nome} · ${Blork.brl(a.preco)}</small></div><span class="status st-${a.status}">${a.status}</span></a>`).join('');
+ $('peds').innerHTML=db.pedidos.map(p=>{const a=Blork.anuncio(p.anuncio);return `<tr><td><b>${p.id}</b><br><small style="color:var(--mut)">${p.data.split('-').reverse().join('/')}</small></td><td>${a?a.titulo:'-'}${p.periodo?`<br><small style="color:var(--mut)">${p.periodo}</small>`:''}</td><td>${p.cliente}</td><td>${Blork.brl(p.valor)}</td><td><span class="status st-${p.status}">${p.status}</span></td></tr>`}).join('');
+ calc()}
+function calc(){const v=+$('pr').value||0,t=Blork.taxa(setor);$('calc').innerHTML=`<div><span>Preço para o cliente</span><b>${Blork.brl(v)}</b></div><div><span>Taxa Blork (${t}% · ${Blork.SECTORS[setor].nome})</span><b>− ${Blork.brl(v*t/100)}</b></div><div><span>Você recebe</span><b style="color:#0b7a63">${Blork.brl(v*(1-t/100))}</b></div>`}
+$('chart').innerHTML=[['Jul',38],['Ago',52],['Set',47],['Out',66],['Nov',74],['Dez',92]].map(([m,v],i)=>`<div style="height:100%;justify-content:flex-end"><i style="height:${v}%;animation-delay:${i*.08}s"></i>${m}</div>`).join('');
+document.querySelectorAll('#secs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#secs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setor=b.dataset.s;calc()});
+$('pr').oninput=calc;
+$('form').onsubmit=e=>{e.preventDefault();const a=Blork.novoAnuncio({setor,titulo:$('ti').value,local:$('lo').value,preco:+$('pr').value,unidade:setor==='temporada'?'noite':setor==='alimentacao'?'unidade':'serviço',anunciante:'Marina S.',desc:$('de').value||'Novo anúncio.',hospedes:4,quartos:2,comodidades:[],itens:[[$('ti').value,+$('pr').value]]});e.target.reset();render();toast('Anúncio enviado! Você recebe um e-mail quando for aprovado.');document.getElementById('anuncios').scrollIntoView({behavior:'smooth'})};
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side a').forEach(x=>x.classList.remove('on'));a.classList.add('on')}));
+render();
+</script>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/core.js"></script>
+</body>
+</html>
